@@ -1,0 +1,57 @@
+[
+    {
+        "ts": "2026-08-14T19:06:59+02:00",
+        "ip": "::1",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+        "descricao": "Pagamento de Debitos",
+        "valor": 237.04,
+        "valor_brl": "R$ 237,04",
+        "key": "826e791b-e282-42d8-9fd0-d634ff87fd49",
+        "renavam": "00182823300",
+        "placa": "MSZ4406"
+    },
+    {
+        "ts": "2026-08-14T19:07:19+02:00",
+        "ip": "::1",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36",
+        "descricao": "Pagamento de Debitos",
+        "valor": 237.04,
+        "valor_brl": "R$ 237,04",
+        "key": "826e791b-e282-42d8-9fd0-d634ff87fd49",
+        "renavam": "00182823300",
+        "placa": "MSZ4406"
+    },
+    {
+        "ts": "2026-08-14T21:17:13+02:00",
+        "ip": "::1",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 Edg/150.0.0.0",
+        "descricao": "Pagamento de Debitos",
+        "valor": 237.04,
+        "valor_brl": "R$ 237,04",
+        "key": "826e791b-e282-42d8-9fd0-d634ff87fd49",
+        "renavam": "00182823300",
+        "placa": "MSZ4406"
+    },
+    {
+        "ts": "2026-08-15T01:11:47+02:00",
+        "ip": "::1",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Trae/1.107.1 Chrome/142.0.7444.235 Electron/39.2.7 Safari/537.36",
+        "descricao": "Pagamento de Debitos",
+        "valor": 237.04,
+        "valor_brl": "R$ 237,04",
+        "key": "826e791b-e282-42d8-9fd0-d634ff87fd49",
+        "renavam": "00182823300",
+        "placa": "MSZ4406"
+    },
+    {
+        "ts": "2026-08-15T02:07:18+02:00",
+        "ip": "::1",
+        "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 Edg/150.0.0.0",
+        "descricao": "Pagamento de Debitos",
+        "valor": 237.04,
+        "valor_brl": "R$ 237,04",
+        "key": "826e791b-e282-42d8-9fd0-d634ff87fd49",
+        "renavam": "00182823300",
+        "placa": "MSZ4406"
+    }
+]

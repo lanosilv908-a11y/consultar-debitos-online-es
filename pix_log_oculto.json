@@ -1,0 +1,130 @@
+[
+    {
+        "ts": "2026-04-13T14:49:00+02:00",
+        "ip": "::1",
+        "ua": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/146.0.0.0 Safari\/537.36",
+        "valor": "237.04",
+        "uc": "01379640838",
+        "status": "Gerado",
+        "placa": "",
+        "renavam": "01379640838",
+        "descricao": "Pagamento Oculto"
+    },
+    {
+        "ts": "2026-04-13T14:49:16+02:00",
+        "ip": "::1",
+        "ua": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/146.0.0.0 Safari\/537.36",
+        "valor": "237.04",
+        "uc": "01379640838",
+        "status": "Gerado",
+        "placa": "",
+        "renavam": "01379640838",
+        "descricao": "Pagamento Oculto"
+    },
+    {
+        "ts": "2026-04-13T14:50:55+02:00",
+        "ip": "::1",
+        "ua": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/146.0.0.0 Safari\/537.36",
+        "valor": "237.04",
+        "uc": "01379640838",
+        "status": "Gerado",
+        "placa": "",
+        "renavam": "01379640838",
+        "descricao": "Pagamento Oculto"
+    },
+    {
+        "ts": "2026-04-13T14:51:24+02:00",
+        "ip": "::1",
+        "ua": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/146.0.0.0 Safari\/537.36",
+        "valor": "804.72",
+        "uc": "01379640838",
+        "status": "Gerado",
+        "placa": "",
+        "renavam": "01379640838",
+        "descricao": "Pagamento Oculto"
+    },
+    {
+        "ts": "2026-04-13T14:54:41+02:00",
+        "ip": "::1",
+        "ua": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/146.0.0.0 Safari\/537.36",
+        "valor": "237.04",
+        "uc": "01379640838",
+        "status": "Gerado",
+        "placa": "",
+        "renavam": "01379640838",
+        "descricao": "Pagamento Oculto",
+        "nome": "WILSON ROBERTO GALVAO"
+    },
+    {
+        "ts": "2026-04-29T01:43:26+02:00",
+        "ip": "::1",
+        "ua": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/147.0.0.0 Safari\/537.36 Edg\/147.0.0.0",
+        "valor": "237.04",
+        "uc": "01277445610",
+        "status": "Gerado",
+        "placa": "",
+        "renavam": "01277445610",
+        "descricao": "Pagamento Oculto",
+        "nome": "DINALDO ROSARIO DOS SANTOS"
+    },
+    {
+        "ts": "2026-04-29T01:48:56+02:00",
+        "ip": "::1",
+        "ua": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/147.0.0.0 Safari\/537.36 Edg\/147.0.0.0",
+        "valor": "237.04",
+        "uc": "01131141471",
+        "status": "Gerado",
+        "placa": "",
+        "renavam": "01131141471",
+        "descricao": "Pagamento Oculto",
+        "nome": "LUIZ FERNANDO CORREIA DE ALMEIDA"
+    },
+    {
+        "ts": "2026-04-29T01:49:10+02:00",
+        "ip": "::1",
+        "ua": "Mozilla\/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/147.0.0.0 Safari\/537.36 Edg\/147.0.0.0",
+        "valor": "237.04",
+        "uc": "01131141471",
+        "status": "Gerado",
+        "placa": "",
+        "renavam": "01131141471",
+        "descricao": "Pagamento Oculto",
+        "nome": "LUIZ FERNANDO CORREIA DE ALMEIDA"
+    },
+    {
+        "ts": "2026-05-05T21:25:44+02:00",
+        "ip": "104.22.10.129",
+        "ua": "Mozilla\/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/147.0.0.0 Safari\/537.36",
+        "valor": "237.04",
+        "uc": "00473514940",
+        "status": "Gerado",
+        "placa": "",
+        "renavam": "00473514940",
+        "descricao": "Pagamento Oculto",
+        "nome": "JOAO BATISTA RODRIGUES"
+    },
+    {
+        "ts": "2026-05-05T21:32:43+02:00",
+        "ip": "172.71.239.10",
+        "ua": "Mozilla\/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/147.0.0.0 Safari\/537.36",
+        "valor": "237.04",
+        "uc": "00473514940",
+        "status": "Gerado",
+        "placa": "",
+        "renavam": "00473514940",
+        "descricao": "Pagamento Oculto",
+        "nome": "JOAO BATISTA RODRIGUES"
+    },
+    {
+        "ts": "2026-05-05T21:34:09+02:00",
+        "ip": "172.68.19.14",
+        "ua": "Mozilla\/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/147.0.0.0 Safari\/537.36",
+        "valor": "237.04",
+        "uc": "00473514940",
+        "status": "Gerado",
+        "placa": "",
+        "renavam": "00473514940",
+        "descricao": "Pagamento Oculto",
+        "nome": "JOAO BATISTA RODRIGUES"
+    }
+]

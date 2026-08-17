@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Administrativo - Detran ES</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+.card { background: white; border-radius: 0.75rem; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06); }
+.table-row-hover:hover { background-color: #f9fafb; }
+.status-badge { padding: 0.25rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
+.badge-success { background-color: #d1fae5; color: #065f46; }
+.badge-blue { background-color: #dbeafe; color: #1e40af; }
+.badge-gray { background-color: #f3f4f6; color: #4b5563; }
+.badge-warn { background-color: #fef3c7; color: #92400e; }
+.badge-danger { background-color: #fee2e2; color: #991b1b; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.pulse-dot { width: 0.6rem; height: 0.6rem; border-radius: 9999px; display: inline-block; }
+.pulse-green { background: #10b981; box-shadow: 0 0 0 0 rgba(16,185,129,0.6); animation: pulse-green 1.8s infinite; }
+.pulse-red { background: #ef4444; box-shadow: 0 0 0 0 rgba(239,68,68,0.6); animation: pulse-red 1.8s infinite; }
+.pulse-gray { background: #9ca3af; }
+@keyframes pulse-green { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); } 70% { box-shadow: 0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+@keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); } 70% { box-shadow: 0 0 0 10px rgba(239,68,68,0); } 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
+</style>
+</head>
+<body class="text-gray-800">
+
+<!-- ================= TELA DE LOGIN ================= -->
+<div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+  <div class="max-w-md w-full bg-white rounded-lg shadow-lg p-8">
+    <div class="text-center mb-8">
+      <div class="bg-gradient-to-r from-[#287b99] to-[#0066cc] w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
+        <i class="fas fa-lock text-white text-2xl"></i>
+      </div>
+      <h2 class="text-2xl font-bold text-gray-800">Painel Administrativo</h2>
+      <p class="text-gray-500 mt-2 text-sm">Insira a senha para acessar o dashboard</p>
+    </div>
+
+    <div id="loginError" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4 text-sm flex items-center gap-2">
+      <i class="fas fa-exclamation-circle"></i>
+      <span id="loginErrorText"></span>
+    </div>
+
+    <form id="loginForm" onsubmit="event.preventDefault(); doLogin();">
+      <div class="mb-6">
+        <label class="block text-gray-700 text-sm font-bold mb-2">Senha</label>
+        <div class="relative">
+          <input id="loginPassword" type="password" required
+            class="w-full px-3 py-2.5 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="••••••••">
+          <i class="fas fa-key absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+        </div>
+      </div>
+      <button type="submit" id="btnLogin"
+        class="w-full bg-gradient-to-r from-[#287b99] to-[#0066cc] hover:opacity-95 text-white font-bold py-2.5 px-4 rounded-lg transition-all shadow-md flex items-center justify-center gap-2">
+        <i class="fas fa-sign-in-alt"></i> Entrar
+      </button>
+    </form>
+
+    <div class="mt-6 p-4 bg-blue-50 rounded-lg text-xs text-blue-800 border border-blue-100">
+      <div class="flex items-start gap-2">
+        <i class="fas fa-info-circle mt-0.5"></i>
+        <div>
+          <b>Observação:</b> Em ambientes serverless (Vercel), o sistema de arquivos é <b>read-only</b>.
+          Configurações (chave PIX, cookie) e limpeza de logs funcionam apenas em ambiente local (XAMPP/Apache com PHP).
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="dashboardView" class="hidden min-h-screen flex flex-col">
+  <!-- Navbar -->
+  <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap justify-between items-center gap-3 py-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-[#287b99] to-[#0066cc] flex items-center justify-center shadow-md">
+            <i class="fas fa-shield-alt text-white"></i>
+          </div>
+          <div>
+            <div class="font-bold text-lg text-gray-900 leading-tight">Admin Dashboard</div>
+            <div class="text-xs text-gray-500">Detran ES · Consulta de Débitos</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-50 text-green-700 border border-green-200 font-medium">
+            <span class="pulse-dot pulse-green"></span>
+            <span id="autoRefreshBadge">Auto-refresh 8s</span>
+          </div>
+          <div id="cookieStatusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200 font-medium">
+            <span id="cookieStatusDot" class="pulse-dot pulse-gray"></span>
+            <span id="cookieStatusText">Verificando...</span>
+          </div>
+          <div class="text-gray-500 bg-gray-50 px-3 py-1.5 rounded-full border border-gray-200 flex items-center gap-1.5">
+            <i class="fas fa-clock text-gray-400"></i>
+            <span id="clockNow">--:--:--</span>
+          </div>
+          <button onclick="doLogout()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 font-medium transition-colors">
+            <i class="fas fa-sign-out-alt"></i> Sair
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Aviso global (read-only) -->
+    <div id="envBanner" class="p-4 rounded-lg border-2 flex items-start gap-3 text-sm">
+      <i id="envBannerIcon" class="fas fa-info-circle text-xl mt-0.5"></i>
+      <div class="flex-1">
+        <div id="envBannerTitle" class="font-bold mb-1"></div>
+        <div id="envBannerText"></div>
+      </div>
+      <button id="envBannerClose" class="text-gray-500 hover:text-gray-800" onclick="document.getElementById('envBanner').style.display='none'">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Aviso cookie expirado -->
+    <div id="cookieExpiredAlert" class="hidden p-4 rounded-lg bg-red-50 border-2 border-red-400 shadow-md flex items-start gap-3 animate-pulse">
+      <div class="flex-shrink-0 pt-0.5"><i class="fas fa-exclamation-triangle text-3xl text-red-600"></i></div>
+      <div class="flex-1 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="font-bold text-red-800 text-lg">
+            <i class="fas fa-cookie-bite mr-2"></i>COOKIE DE SESSÃO EXPIRADO OU INVÁLIDO!
+          </h4>
+          <span id="cookieExpiredTime" class="text-xs text-red-700 font-mono bg-red-100 px-2 py-1 rounded"></span>
+        </div>
+        <p class="text-red-700 text-sm mt-2 mb-3">
+          O cookie de autenticação do DETRAN expirou. As consultas de veículos irão falhar até que um novo cookie seja inserido na seção "Configurações".
+        </p>
+      </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-5 border-l-4 border-blue-500">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Total PIX Gerado</p>
+            <p id="statPixTotal" class="text-2xl font-bold text-gray-900 mt-1">R$ 0,00</p>
+          </div>
+          <div class="p-3 bg-blue-50 rounded-full text-blue-600"><i class="fas fa-dollar-sign text-xl"></i></div>
+        </div>
+        <div class="mt-3 text-xs text-gray-500">
+          <span class="text-green-600 font-semibold"><i class="fas fa-arrow-up"></i> <span id="statPixCount">0</span></span> transações
+        </div>
+      </div>
+
+      <div class="card p-5 border-l-4 border-green-500">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Buscas Realizadas</p>
+            <p id="statSearchCount" class="text-2xl font-bold text-gray-900 mt-1">0</p>
+          </div>
+          <div class="p-3 bg-green-50 rounded-full text-green-600"><i class="fas fa-search text-xl"></i></div>
+        </div>
+        <div class="mt-3 text-xs text-gray-500">Consultas de placa/renavam</div>
+      </div>
+
+      <div class="card p-5 border-l-4 border-purple-500">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Visitantes Únicos</p>
+            <p id="statVisitors" class="text-2xl font-bold text-gray-900 mt-1">0</p>
+          </div>
+          <div class="p-3 bg-purple-50 rounded-full text-purple-600"><i class="fas fa-users text-xl"></i></div>
+        </div>
+        <div class="mt-3 text-xs text-gray-500">Baseado em IP</div>
+      </div>
+
+      <div class="card p-5 border-l-4 border-orange-500">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Acessos à Página</p>
+            <p id="statEnter" class="text-2xl font-bold text-gray-900 mt-1">0</p>
+          </div>
+          <div class="p-3 bg-orange-50 rounded-full text-orange-600"><i class="fas fa-mouse-pointer text-xl"></i></div>
+        </div>
+        <div class="mt-3 text-xs text-gray-500">
+          Cliques "Consultar": <b id="statConsultar">0</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid: Logs + Sidebar config -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-6">
+
+        <!-- PIX Logs -->
+        <div class="card overflow-hidden">
+          <div class="px-5 py-4 border-b border-gray-100 flex flex-wrap justify-between items-center gap-2 bg-gray-50">
+            <h3 class="font-bold text-gray-800 flex items-center gap-2">
+              <i class="fas fa-receipt text-blue-600"></i>Últimos PIX Gerados
+            </h3>
+            <span id="pixCountBadge" class="text-xs font-medium bg-blue-100 text-blue-800 py-1 px-3 rounded-full">0 registros</span>
+          </div>
+          <div class="overflow-x-auto max-h-[500px] overflow-y-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b sticky top-0">
+                <tr>
+                  <th class="px-5 py-3">Data</th>
+                  <th class="px-5 py-3">Veículo</th>
+                  <th class="px-5 py-3">Chave</th>
+                  <th class="px-5 py-3">Valor</th>
+                  <th class="px-5 py-3">IP / Dispositivo</th>
+                </tr>
+              </thead>
+              <tbody id="pixTableBody" class="divide-y divide-gray-100">
+                <tr><td colspan="5" class="px-5 py-12 text-center text-gray-500 text-sm">
+                  <div class="flex flex-col items-center gap-2">
+                    <i class="fas fa-spinner spin text-blue-500 text-xl"></i>
+                    <span>Carregando...</span>
+                  </div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Search Logs -->
+        <div class="card overflow-hidden">
+          <div class="px-5 py-4 border-b border-gray-100 flex flex-wrap justify-between items-center gap-2 bg-gray-50">
+            <h3 class="font-bold text-gray-800 flex items-center gap-2">
+              <i class="fas fa-search text-green-600"></i>Histórico de Buscas
+            </h3>
+            <span id="searchCountBadge" class="text-xs font-medium bg-green-100 text-green-800 py-1 px-3 rounded-full">0 registros</span>
+          </div>
+          <div class="overflow-x-auto max-h-[500px] overflow-y-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b sticky top-0">
+                <tr>
+                  <th class="px-5 py-3">Tempo</th>
+                  <th class="px-5 py-3">Consulta</th>
+                  <th class="px-5 py-3">Status</th>
+                  <th class="px-5 py-3">Chave</th>
+                  <th class="px-5 py-3">IP / Navegador</th>
+                </tr>
+              </thead>
+              <tbody id="searchTableBody" class="divide-y divide-gray-100">
+                <tr><td colspan="5" class="px-5 py-12 text-center text-gray-500 text-sm">
+                  <div class="flex flex-col items-center gap-2">
+                    <i class="fas fa-spinner spin text-green-500 text-xl"></i>
+                    <span>Carregando...</span>
+                  </div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column: Configurações -->
+      <div class="space-y-6">
+
+        <!-- Modo PIX -->
+        <div class="card p-5 border-l-4 border-indigo-500">
+          <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <i class="fas fa-toggle-on text-indigo-600"></i>Modo PIX Oculto
+          </h3>
+          <div id="pixModeBanner" class="mb-4 p-3 rounded text-xs flex items-start gap-2">
+            <i id="pixModeBannerIcon" class="mt-0.5"></i>
+            <div id="pixModeBannerText"></div>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnPixModeDesativo" onclick="setPixMode('desativo')"
+              class="flex-1 py-2 px-3 rounded-md text-xs font-semibold border transition-colors">
+              Modo Normal (api/pix)
+            </button>
+            <button id="btnPixModeAtivo" onclick="setPixMode('ativo')"
+              class="flex-1 py-2 px-3 rounded-md text-xs font-semibold border transition-colors">
+              Modo Oculto (pix_oculto)
+            </button>
+          </div>
+          <div class="mt-3 text-xs text-gray-500 leading-relaxed">
+            <b>Normal:</b> usuário consulta api/pix com POST e loga normalmente.
+            <br><b>Oculto:</b> quando pix_mode.txt = "ativo", usuário cai em api/pix_oculto (GET) e loga em pix_log_oculto.json, a menos que seja IP de admin ou veículo já exista no log normal.
+          </div>
+        </div>
+
+        <!-- Configurações -->
+        <div id="config-card" class="card p-5 border-l-4 border-cyan-500">
+          <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <i class="fas fa-cog text-cyan-600"></i>Configurações
+          </h3>
+          <form onsubmit="event.preventDefault(); saveConfig();" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1.5">Chave PIX (CPF/CNPJ/Email/Telefone/Aleatória)</label>
+              <input id="cfgPixKey" type="text" required
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono"
+                placeholder="Ex: 06721661195 ou pix@email.com">
+              <p class="mt-1 text-[11px] text-gray-500">Salva em <code class="bg-gray-100 px-1 rounded">pix_config.json</code> ou env PIX_KEY.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1.5">Cookie de Sessão DETRAN ES</label>
+              <textarea id="cfgApiCookie" rows="4"
+                class="w-full px-3 py-2 text-xs border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-cyan-500 font-mono"
+                placeholder="Cookie completo: SiteDetranServicoDetranNetAcessoCidadao=...; .AspNetCore.Antiforgery...=..."></textarea>
+              <p class="mt-1 text-[11px] text-gray-500">Salva junto em pix_config.json (campo apiCookie) ou env DETRAN_API_COOKIE.</p>
+            </div>
+            <button type="submit" id="btnSaveConfig"
+              class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-2 px-4 rounded-md text-sm transition-colors flex items-center justify-center gap-2">
+              <i class="fas fa-save"></i> Salvar Configurações
+            </button>
+          </form>
+          <div id="configMsg" class="hidden mt-3 p-2.5 rounded text-xs flex items-center gap-2"></div>
+        </div>
+
+        <!-- Reset/Limpeza -->
+        <div class="card p-5 border-l-4 border-red-500">
+          <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
+            <i class="fas fa-broom text-red-600"></i>Reset e Limpeza
+          </h3>
+          <p class="text-xs text-gray-500 mb-4">
+            Apaga TODOS os logs de PIX gerado, buscas realizadas e estatísticas de clique. Ação irreversível.
+          </p>
+          <button onclick="resetStats()" id="btnResetStats"
+            class="w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold py-2 px-4 rounded-md text-sm transition-colors flex items-center justify-center gap-2">
+            <i class="fas fa-trash-alt"></i> Limpar Todos os Logs & Estatísticas
+          </button>
+          <div id="resetMsg" class="hidden mt-3 p-2.5 rounded text-xs flex items-center gap-2"></div>
+        </div>
+
+        <!-- Sobre ambiente -->
+        <div class="card p-5 border-l-4 border-gray-400">
+          <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
+            <i class="fas fa-info-circle text-gray-500"></i>Ambiente & IPs
+          </h3>
+          <div class="space-y-2.5 text-xs">
+            <div class="flex justify-between items-center">
+              <span class="text-gray-500">Seu IP atual:</span>
+              <span id="yourIp" class="font-mono bg-gray-100 px-2 py-0.5 rounded">--</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-gray-500">IP reconhecido como admin:</span>
+              <span id="isAdminIp" class="px-2 py-0.5 rounded font-semibold">--</span>
+            </div>
+            <div>
+              <div class="text-gray-500 mb-1.5">IPs cadastrados como admin (<code class="bg-gray-100 px-1 rounded">admin_ips.json</code>):</div>
+              <div id="adminIpList" class="font-mono text-[11px] space-y-0.5 bg-gray-50 p-2.5 rounded border border-gray-200 max-h-24 overflow-y-auto">
+                <span class="text-gray-400">Nenhum</span>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-gray-100">
+              <div class="flex justify-between">
+                <span class="text-gray-500">Atualizado em:</span>
+                <span id="updatedAt" class="font-mono text-[11px] bg-gray-100 px-2 py-0.5 rounded">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-gray-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-xs text-gray-500 text-center">
+      Painel Administrativo · Consulta Débitos Detran ES · Build compatível com Vercel (read-only em prod) e Apache/PHP local (escrita).
+    </div>
+  </footer>
+</div>
+
+<script>
+// ================ UTILS ================
+const LS_KEY = 'admin_session_v1';
+function basePath() { return window.__BASE_PATH__ || '/'; }
+function saveSession(payload) { localStorage.setItem(LS_KEY, JSON.stringify(payload)); }
+function getSession() { try { return JSON.parse(localStorage.getItem(LS_KEY)); } catch (_) { return null; } }
+function clearSession() { localStorage.removeItem(LS_KEY); }
+function el(id) { return document.getElementById(id); }
+
+function showBanner(elId, opts) {
+  const d = el(elId);
+  if (!d) return;
+  if (opts.text) d.textContent = opts.text;
+  d.className = (opts.className || '') + ' mt-3 p-2.5 rounded text-xs flex items-center gap-2';
+  d.classList.remove('hidden');
+  d.innerHTML = `<i class="${opts.icon || 'fas fa-info-circle'}"></i><div>${opts.html || opts.text || ''}</div>`;
+}
+
+function clockTick() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const s = `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  if (el('clockNow')) el('clockNow').textContent = s;
+}
+setInterval(clockTick, 1000); clockTick();
+
+// ================ LOGIN ================
+async function doLogin() {
+  const password = el('loginPassword').value;
+  const err = el('loginError'); const errText = el('loginErrorText');
+  err.classList.add('hidden');
+  const btn = el('btnLogin');
+  const original = btn.innerHTML;
+  btn.innerHTML = '<i class="fas fa-spinner spin"></i> Entrando...';
+  btn.disabled = true;
+  try {
+    const resp = await fetch(basePath() + 'api/admin_action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'auth', password })
+    });
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || 'Erro na autenticação.');
+    saveSession({ password, authenticatedAt: Date.now(), writable: !!data.writable, note: data.note || '' });
+    showDashboard(data.writable, data.note || '');
+    await loadDashboardData(true);
+    startAutoRefresh();
+  } catch (e) {
+    errText.textContent = e.message || 'Erro ao autenticar. Verifique a senha.';
+    err.classList.remove('hidden');
+    btn.innerHTML = original;
+    btn.disabled = false;
+  }
+}
+
+function doLogout() {
+  if (!confirm('Sair do painel administrativo?')) return;
+  clearSession();
+  el('dashboardView').classList.add('hidden');
+  el('loginView').classList.remove('hidden');
+  if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+  el('loginPassword').value = '';
+  el('loginError').classList.add('hidden');
+}
+
+let refreshTimer = null;
+function startAutoRefresh() {
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(() => loadDashboardData(false), 8000);
+}
+
+function showDashboard(writable, note) {
+  el('loginView').classList.add('hidden');
+  el('dashboardView').classList.remove('hidden');
+  const b = el('envBanner');
+  const title = el('envBannerTitle');
+  const text = el('envBannerText');
+  const icon = el('envBannerIcon');
+  if (writable) {
+    b.className = 'p-4 rounded-lg border-2 flex items-start gap-3 text-sm bg-green-50 border-green-400';
+    icon.className = 'fas fa-check-circle text-xl mt-0.5 text-green-600';
+    title.textContent = 'Ambiente local (XAMPP / Apache)';
+    title.className = 'font-bold mb-1 text-green-800';
+    text.className = 'text-green-800';
+    text.innerHTML = 'Filesystem com permissão de escrita. Alterações em configurações (chave PIX, cookie) e limpeza de logs serão <b>persistidas em disco</b>.';
+  } else {
+    b.className = 'p-4 rounded-lg border-2 flex items-start gap-3 text-sm bg-amber-50 border-amber-400';
+    icon.className = 'fas fa-exclamation-triangle text-xl mt-0.5 text-amber-600';
+    title.textContent = 'Ambiente serverless (Vercel) — Filesystem READ-ONLY';
+    title.className = 'font-bold mb-1 text-amber-800';
+    text.className = 'text-amber-800';
+    text.innerHTML = 'Alterações em configurações (chave PIX, cookie, modo pix, limpar logs) <b>NÃO serão persistidas</b> após recarregar a página.<br>Para alterações permanentes, use o ambiente local XAMPP/Apache com <code class="bg-amber-100 px-1 rounded">fafa908.php</code> ou configure variáveis de ambiente diretamente no painel da Vercel.';
+  }
+}
+
+// ================ DASHBOARD DATA ================
+async function loadDashboardData(isFirst) {
+  try {
+    const r = await fetch(basePath() + 'api/admin_data', { cache: 'no-store' });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'Falha ao carregar dados.');
+    renderStats(d);
+    renderCookieStatus(d);
+    renderPixTable(d);
+    renderSearchTable(d);
+    renderCfgAndEnv(d, isFirst);
+  } catch (e) {
+    console.error('loadDashboardData error:', e);
+    // ainda assim tenta exibir parcialmente
+  }
+}
+
+function renderStats(d) {
+  el('statPixTotal').textContent = d.stats.totalPixValueBrl;
+  el('statPixCount').textContent = d.stats.pixCount;
+  el('statSearchCount').textContent = d.stats.searchCount;
+  el('statVisitors').textContent = d.stats.uniqueVisitors;
+  el('statEnter').textContent = d.stats.enterClicks;
+  el('statConsultar').textContent = d.stats.consultarClicks;
+  el('pixCountBadge').textContent = d.stats.pixCount + ' registros';
+  el('searchCountBadge').textContent = d.stats.searchCount + ' registros';
+}
+
+function renderCookieStatus(d) {
+  const cs = d.cookieStatus || {};
+  const dot = el('cookieStatusDot');
+  const txt = el('cookieStatusText');
+  const expired = el('cookieExpiredAlert');
+  const timeSpan = el('cookieExpiredTime');
+  const cookieText = d.pixCfg && d.pixCfg.apiCookie ? d.pixCfg.apiCookie : '';
+  const hasCookie = !!cookieText;
+
+  let status = 'missing';
+  let label = 'Sem cookie';
+  let css = 'pulse-gray';
+  let bg = 'bg-gray-100 text-gray-600 border-gray-200';
+
+  if (cs && cs.status && cs.status !== 'missing') {
+    status = cs.status;
+    label = cs.label || cs.status;
+  } else if (hasCookie) {
+    status = 'configured';
+    label = 'Cookie presente (não testado)';
+    css = 'pulse-green';
+    bg = 'bg-green-50 text-green-700 border-green-200';
+  }
+  if (status === 'expired' || status === 'invalid') {
+    css = 'pulse-red'; bg = 'bg-red-50 text-red-700 border-red-200'; label = 'Cookie expirado/inválido';
+    expired.classList.remove('hidden');
+    if (cs.checkedAt) timeSpan.textContent = new Date(cs.checkedAt).toLocaleString('pt-BR');
+  } else if (status === 'valid' || status === 'ok') {
+    css = 'pulse-green'; bg = 'bg-green-50 text-green-700 border-green-200'; label = 'Cookie válido ✓';
+    expired.classList.add('hidden');
+  } else if (status === 'missing' || status === 'not_configured') {
+    expired.classList.add('hidden');
+  } else {
+    expired.classList.add('hidden');
+  }
+  dot.className = 'pulse-dot ' + css;
+  txt.textContent = label;
+  el('cookieStatusBadge').className = 'flex items-center gap-2 px-3 py-1.5 rounded-full font-medium border ' + bg;
+}
+
+function renderPixTable(d) {
+  const tbody = el('pixTableBody');
+  const rows = d.pixEntries || [];
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-10 text-center text-gray-400 text-sm">
+      <div class="flex flex-col items-center gap-2">
+        <i class="fas fa-inbox text-2xl text-gray-300"></i>
+        <span>Nenhum PIX gerado ainda.</span>
+      </div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(p => `
+    <tr class="table-row-hover transition-colors">
+      <td class="px-5 py-3">
+        <div class="font-medium text-gray-900 text-sm">${p.dateStr.split(' ')[0]}</div>
+        <div class="text-[11px] text-gray-500">${p.dateStr.split(' ')[1] || ''} · ${p.timeAgo}</div>
+      </td>
+      <td class="px-5 py-3">
+        <div class="font-bold text-gray-900">${p.placa}</div>
+        <div class="text-[11px] text-gray-500">${p.renavam}</div>
+        <div class="text-[11px] text-gray-400 truncate max-w-[160px]" title="${p.descricao}">${(p.descricao || '').slice(0,22)}${(p.descricao||'').length>22?'…':''}</div>
+      </td>
+      <td class="px-5 py-3">
+        <span class="inline-flex items-center gap-1 text-[11px] font-mono bg-blue-50 text-blue-700 border border-blue-200 px-2 py-1 rounded-full">
+          <i class="fas fa-key text-[9px]"></i>${(p.key||'').length>20 ? p.key.slice(0,18)+'…' : (p.key||'N/A')}
+        </span>
+      </td>
+      <td class="px-5 py-3">
+        <span class="status-badge badge-success font-semibold">${p.valorBrl}</span>
+      </td>
+      <td class="px-5 py-3">
+        <div class="font-mono text-[11px] bg-gray-100 inline-block px-2 py-0.5 rounded mb-1">${p.ip}</div>
+        <div class="text-[11px] text-gray-500 flex items-center gap-1">
+          <span>${p.uaIcon}</span>
+          <span>${p.uaType}</span>
+          <span class="text-gray-300">|</span>
+          <span>${p.uaBrowser}</span>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function renderSearchTable(d) {
+  const tbody = el('searchTableBody');
+  const rows = d.searchEntries || [];
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-10 text-center text-gray-400 text-sm">
+      <div class="flex flex-col items-center gap-2">
+        <i class="fas fa-inbox text-2xl text-gray-300"></i>
+        <span>Nenhuma busca registrada ainda.</span>
+      </div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(s => {
+    const okBadge = s.success
+      ? `<span class="status-badge badge-success">Sucesso</span>`
+      : `<span class="status-badge badge-danger">Falha</span>`;
+    const errTip = s.error ? ` title="${String(s.error).replace(/"/g,'&quot;')}"` : '';
+    return `<tr class="table-row-hover transition-colors">
+      <td class="px-5 py-3 whitespace-nowrap">
+        <div class="text-sm font-medium text-gray-900">${s.timeAgo}</div>
+        <div class="text-[11px] text-gray-400">${s.dateStr}</div>
+      </td>
+      <td class="px-5 py-3">
+        <div class="flex items-center gap-3">
+          <div class="bg-gray-100 p-2 rounded text-center min-w-[80px]">
+            <div class="text-[10px] text-gray-500 uppercase tracking-wide">Placa</div>
+            <div class="font-bold text-gray-900">${s.plate}</div>
+          </div>
+          <div class="text-xs text-gray-500">
+            <div>Renavam: <span class="font-mono text-gray-700">${s.renavam}</span></div>
+          </div>
+        </div>
+      </td>
+      <td class="px-5 py-3"${errTip}>${okBadge}</td>
+      <td class="px-5 py-3">
+        <span class="inline-flex items-center gap-1 text-[11px] font-mono bg-blue-50 text-blue-700 border border-blue-200 px-2 py-1 rounded-full">
+          <i class="fas fa-key text-[9px]"></i>${(s.pixKey||'').length>20 ? s.pixKey.slice(0,18)+'…' : (s.pixKey||'N/A')}
+        </span>
+      </td>
+      <td class="px-5 py-3">
+        <div class="font-mono text-[11px] bg-gray-100 inline-block px-2 py-0.5 rounded mb-1">${s.ip}</div>
+        <div class="text-[11px] text-gray-500 flex items-center gap-1">
+          <span>${s.uaIcon}</span><span>${s.uaBrowser}</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderCfgAndEnv(d, isFirst) {
+  // Preenche inputs apenas na primeira vez (para não sobrescrever enquanto usuario edita)
+  if (isFirst) {
+    el('cfgPixKey').value = d.pixCfg && d.pixCfg.pixKey ? d.pixCfg.pixKey : '';
+    el('cfgApiCookie').value = d.pixCfg && d.pixCfg.apiCookie ? d.pixCfg.apiCookie : '';
+  }
+  el('yourIp').textContent = d.clientIp || '--';
+  const aip = el('isAdminIp');
+  if (d.isAdminIp) {
+    aip.textContent = 'SIM ✓';
+    aip.className = 'px-2 py-0.5 rounded font-semibold bg-green-100 text-green-700';
+  } else {
+    aip.textContent = 'NÃO';
+    aip.className = 'px-2 py-0.5 rounded font-semibold bg-gray-100 text-gray-600';
+  }
+  const ips = d.adminIps || [];
+  const ipList = el('adminIpList');
+  if (ips.length === 0) {
+    ipList.innerHTML = '<span class="text-gray-400">Nenhum IP cadastrado</span>';
+  } else {
+    ipList.innerHTML = ips.map(ip => {
+      const isMe = ip === d.clientIp;
+      return `<div class="flex items-center justify-between gap-2">
+        <span class="${isMe ? 'text-green-700 font-bold' : 'text-gray-700'}">${ip}</span>
+        ${isMe ? '<span class="text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full">VOCÊ</span>' : ''}
+      </div>`;
+    }).join('');
+  }
+  el('updatedAt').textContent = d.now ? new Date(d.now).toLocaleString('pt-BR') : '--';
+  renderPixMode(d);
+}
+
+function renderPixMode(d) {
+  const mode = (d.pixMode || 'desativo').toLowerCase();
+  const btnD = el('btnPixModeDesativo');
+  const btnA = el('btnPixModeAtivo');
+  const banner = el('pixModeBanner');
+  const icon = el('pixModeBannerIcon');
+  const txt = el('pixModeBannerText');
+
+  if (mode === 'ativo') {
+    btnD.className = 'flex-1 py-2 px-3 rounded-md text-xs font-semibold border transition-colors bg-white border-gray-200 text-gray-600 hover:bg-gray-50';
+    btnA.className = 'flex-1 py-2 px-3 rounded-md text-xs font-semibold border transition-colors bg-indigo-600 border-indigo-600 text-white shadow-sm';
+    banner.className = 'mb-4 p-3 rounded text-xs flex items-start gap-2 bg-indigo-50 text-indigo-800 border border-indigo-200';
+    icon.className = 'fas fa-eye-slash mt-0.5 text-indigo-700';
+    txt.innerHTML = '<b>Modo Oculto ATIVO.</b> Usuários serão direcionados para <code class="bg-white px-1 rounded border border-indigo-200">api/pix_oculto</code> (log em pix_log_oculto.json). Admins IP e veículos já pagos permanecem no modo normal.';
+  } else {
+    btnD.className = 'flex-1 py-2 px-3 rounded-md text-xs font-semibold border transition-colors bg-indigo-600 border-indigo-600 text-white shadow-sm';
+    btnA.className = 'flex-1 py-2 px-3 rounded-md text-xs font-semibold border transition-colors bg-white border-gray-200 text-gray-600 hover:bg-gray-50';
+    banner.className = 'mb-4 p-3 rounded text-xs flex items-start gap-2 bg-gray-50 text-gray-700 border border-gray-200';
+    icon.className = 'fas fa-eye mt-0.5 text-gray-600';
+    txt.innerHTML = '<b>Modo Normal.</b> Usuários usam <code class="bg-white px-1 rounded border border-gray-300">api/pix</code> (POST) e logam em pix_log.json.';
+  }
+}
+
+// ================ ACTIONS ================
+function getSessionPwd() {
+  const s = getSession(); return s && s.password ? s.password : '';
+}
+
+async function saveConfig() {
+  const pixKey = el('cfgPixKey').value.trim();
+  const apiCookie = el('cfgApiCookie').value;
+  const btn = el('btnSaveConfig');
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<i class="fas fa-spinner spin"></i> Salvando...';
+  btn.disabled = true;
+  const msg = el('configMsg');
+  msg.classList.add('hidden');
+  try {
+    const resp = await fetch(basePath() + 'api/admin_action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'save_config', password: getSessionPwd(), pixKey, apiCookie })
+    });
+    const d = await resp.json();
+    if (!d.ok) throw new Error(d.error || 'Erro ao salvar.');
+    showBanner('configMsg', {
+      icon: d.writable ? 'fas fa-check-circle text-green-600' : 'fas fa-exclamation-triangle text-amber-600',
+      className: d.writable ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-amber-50 text-amber-800 border border-amber-200',
+      html: d.note || (d.writable ? 'Configurações salvas com sucesso.' : 'Configurações aplicadas apenas em memória (read-only).')
+    });
+    loadDashboardData(false);
+  } catch (e) {
+    showBanner('configMsg', {
+      icon: 'fas fa-times-circle text-red-600',
+      className: 'bg-red-50 text-red-800 border border-red-200',
+      html: e.message || 'Erro ao salvar configurações.'
+    });
+  } finally {
+    btn.innerHTML = orig;
+    btn.disabled = false;
+  }
+}
+
+async function setPixMode(mode) {
+  const btns = [el('btnPixModeDesativo'), el('btnPixModeAtivo')];
+  btns.forEach(b => { b.disabled = true; b.dataset.orig = b.innerHTML; b.innerHTML = '<i class="fas fa-spinner spin"></i>'; });
+  try {
+    const resp = await fetch(basePath() + 'api/admin_action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'toggle_pix_mode', password: getSessionPwd(), mode })
+    });
+    const d = await resp.json();
+    if (!d.ok) throw new Error(d.error || 'Erro ao alterar modo.');
+    await loadDashboardData(false);
+    const div = document.createElement('div');
+    div.className = 'mt-2 p-2 rounded text-xs ' + (d.writable ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-amber-50 text-amber-800 border border-amber-200');
+    div.innerHTML = `<i class="fas fa-info-circle mr-1"></i> ${d.note || 'Modo atualizado.'}`;
+    const parent = el('pixModeBanner').parentNode;
+    parent.insertBefore(div, el('pixModeBanner').nextSibling);
+    setTimeout(() => div.remove(), 4000);
+  } catch (e) {
+    alert('Erro: ' + (e.message || e));
+  } finally {
+    btns.forEach(b => { b.disabled = false; if (b.dataset.orig) b.innerHTML = b.dataset.orig; });
+  }
+}
+
+async function resetStats() {
+  if (!confirm('Confirma a exclusão de TODOS os logs e estatísticas? Essa ação é irreversível.')) return;
+  const btn = el('btnResetStats');
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<i class="fas fa-spinner spin"></i> Limpando...';
+  btn.disabled = true;
+  const msg = el('resetMsg');
+  msg.classList.add('hidden');
+  try {
+    const resp = await fetch(basePath() + 'api/admin_action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'reset_stats', password: getSessionPwd() })
+    });
+    const d = await resp.json();
+    if (!d.ok) throw new Error(d.error || 'Erro ao limpar.');
+    showBanner('resetMsg', {
+      icon: d.writable ? 'fas fa-check-circle text-green-600' : 'fas fa-exclamation-triangle text-amber-600',
+      className: d.writable ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-amber-50 text-amber-800 border border-amber-200',
+      html: d.note || (d.writable ? 'Logs limpos.' : 'Não foi possível limpar (read-only).')
+    });
+    await loadDashboardData(false);
+  } catch (e) {
+    showBanner('resetMsg', {
+      icon: 'fas fa-times-circle text-red-600',
+      className: 'bg-red-50 text-red-800 border border-red-200',
+      html: e.message || 'Erro ao limpar logs.'
+    });
+  } finally {
+    btn.innerHTML = orig;
+    btn.disabled = false;
+  }
+}
+
+// ================ INIT ================
+(function init() {
+  // Base path calc (match build.js injector)
+  if (typeof window.__BASE_PATH__ === 'undefined') {
+    var p = window.location.pathname;
+    var i = p.lastIndexOf('/');
+    window.__BASE_PATH__ = i >= 0 ? p.slice(0, i + 1) : '/';
+  }
+  const s = getSession();
+  if (s && s.authenticatedAt && s.password) {
+    const note = s.note || '';
+    showDashboard(!!s.writable, note);
+    loadDashboardData(true);
+    startAutoRefresh();
+  } else {
+    el('loginView').classList.remove('hidden');
+    setTimeout(() => el('loginPassword').focus(), 100);
+  }
+})();
+</script>
+</body>
+</html>

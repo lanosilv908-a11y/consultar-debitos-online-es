@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "outputDirectory": "public",
+  "cleanUrls": true,
+  "functions": {
+    "api/veiculo.js": {
+      "maxDuration": 90
+    },
+    "api/cookie_status.js": {
+      "maxDuration": 60
+    },
+    "api/*.js": {
+      "maxDuration": 30
+    }
+  },
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Access-Control-Allow-Methods", "value": "GET,POST,OPTIONS" },
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type,Authorization" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/index.php", "destination": "/index.html" },
+    { "source": "/debitos.php", "destination": "/debitos.html" },
+    { "source": "/debitos", "destination": "/debitos.html" },
+    { "source": "/consultados.php", "destination": "/consultados.html" },
+    { "source": "/consultados", "destination": "/consultados.html" },
+    { "source": "/([a-zA-Z0-9]{4,12})/", "destination": "/index.html" },
+    { "source": "/([a-zA-Z0-9]{4,12})/debitos.php", "destination": "/debitos.html" },
+    { "source": "/([a-zA-Z0-9]{4,12})/debitos", "destination": "/debitos.html" },
+    { "source": "/([a-zA-Z0-9]{4,12})/consultados.php", "destination": "/consultados.html" },
+    { "source": "/([a-zA-Z0-9]{4,12})/consultados", "destination": "/consultados.html" },
+    { "source": "/api.php", "destination": "/api/veiculo.js" },
+    { "source": "/api_pix.php", "destination": "/api/pix.js" },
+    { "source": "/api_pix_oculto.php", "destination": "/api/pix_oculto.js" },
+    { "source": "/check_admin.php", "destination": "/api/check_admin.js" },
+    { "source": "/pix_store.php", "destination": "/api/pix_store.js" },
+    { "source": "/get_pix_key.php", "destination": "/api/pix_key.js" },
+    { "source": "/check_cookie_status.php", "destination": "/api/cookie_status.js" },
+    { "source": "/log_consultar.php", "destination": "/api/log_consultar.js" },
+    { "source": "/stats_click.php", "destination": "/api/stats_click.js" },
+    { "source": "/consultados_clear.php", "destination": "/api/consultados_clear.js" },
+    { "source": "/admin_data.php", "destination": "/api/admin_data.js" },
+    { "source": "/admin_action.php", "destination": "/api/admin_action.js" },
+    { "source": "/fafa908", "destination": "/fafa908.html" },
+    { "source": "/fafa908.php", "destination": "/fafa908.html" },
+    { "source": "/admin", "destination": "/fafa908.html" },
+    { "source": "/admin.php", "destination": "/fafa908.html" },
+    { "source": "/admin.html", "destination": "/fafa908.html" },
+    { "source": "/painel", "destination": "/fafa908.html" },
+    { "source": "/dashboard", "destination": "/fafa908.html" }
+  ]
+}
